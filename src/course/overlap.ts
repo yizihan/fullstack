@@ -1,0 +1,115 @@
+import type { Lesson } from '../domain'
+const ranges = [
+  [600, 660, 540, 600],
+  [480, 540, 540, 600],
+  [599, 660, 540, 600],
+  [555, 570, 540, 600],
+  [510, 630, 540, 600],
+  [540, 600, 540, 600],
+  [660, 720, 540, 600],
+  [870, 930, 840, 900],
+]
+export default {
+  reading: [
+    '从两个“不冲突”方向推导条件',
+    '在纸上画一条时间轴。新会议完全在旧会议左侧时，新场结束不晚于旧场开始。在右侧时，新场开始不早于旧场结束。除了这两类情况，其余合法时段都有交集。',
+    '只判断新会议开始是否落在原会议内，会漏掉包含整个原时段的长会议。双方各做一次比较，再用相反方向的相邻用例确认边界。',
+  ],
+  id: 'overlap',
+  name: '时段冲突',
+  minutes: 20,
+  file: 'BookingRules.java',
+  title: '上一场刚结束，下一场能开始吗？',
+  scene: 'A101 已约 09:00 至 10:00。日历允许下一场从 10:00 开始，后端却提示冲突。',
+  theory:
+    '用当天零点起算的分钟数表示时间。左闭右开区间 [start, end) 包含开始，不包含结束。当前只比较同一天、同一房间的两场有效会议。',
+  js: 'const overlaps = (s, e, a, b) => s <= b && a <= e',
+  java: 'return start <= bookedEnd && bookedStart <= end;',
+  terms: [
+    ['overlaps', '重叠。方法返回 true 表示冲突，和“可预约”的含义相反。'],
+    ['&&', '逻辑与，左侧为假时跳过右侧。'],
+    ['||', '逻辑或，左侧为真时跳过右侧。'],
+    ['!', '逻辑非，将布尔值取反。'],
+    ['bookedStart', '已预约会议的开始时间。bookedEnd 对应结束时间。'],
+  ],
+  summary:
+    '先校验 start < end。两场合法会议冲突当且仅当 start < bookedEnd && bookedStart < end。把新会议的开始从 09:59 改到 10:00，检查判定是否翻转，再测反方向相邻和完全包含。',
+  tasks: [
+    {
+      kind: 'case',
+      id: 'reproduce',
+      title: '复现相邻时段误报',
+      goal: '对照输入和原始比较轨迹，找出 10:00 开始仍被拒绝的原因。',
+      records: [
+        ['请求参数', '新预约 600 至 660，已有预约 540 至 600。'],
+        ['原始判断', '600 <= 600 → true\n540 <= 660 → true\ntrue && true → true（冲突）'],
+      ],
+      question: [
+        '原版结果与出错的条件是？',
+        ['false，第二项提前短路', 'true，第一项不应接受相等', 'true，第二项不应接受相等'],
+        1,
+        '当前样本第一项恰好相等。第二项是严格小于。',
+      ],
+      hint: '看哪一项的两边都是 600。',
+      example: 'overlaps(600, 660, 540, 600)',
+      note: '原代码实际返回 true，产品期望 false。另一方向的相邻也要检查。',
+    },
+    {
+      kind: 'expr',
+      id: 'compare',
+      title: '修改冲突条件',
+      goal: '返回是否重叠。允许无缝衔接，但一分钟交集也算冲突。',
+      context:
+        'static boolean overlaps(int start, int end,\n        int bookedStart, int bookedEnd) {\n    return §;\n}',
+      starter: 'start <= bookedEnd && bookedStart <= end',
+      example: 'start < bookedEnd && bookedStart < end',
+      hint: '排除两类情况。新场在旧场之后开始，或者新场在旧场之前结束。',
+      note: '两侧都必须严格小于。也可以写 !(end <= bookedStart || start >= bookedEnd)。只有一个等号也会误拦相邻会议。',
+      cases: ranges.map(([start, end, bookedStart, bookedEnd], i) => [
+        { start, end, bookedStart, bookedEnd },
+        [false, false, true, true, true, true, false, true][i],
+        [
+          '10:00 开始与上一场结束相邻。',
+          '08:00 至 09:00 在原会议开始时释放房间。',
+          '一分钟也有重叠。',
+          '新会议完全在旧会议里。',
+          '新会议覆盖原会议。',
+          '两场完全相同。',
+          '两场之间有空档。',
+          '下午的会议沿用相同条件。',
+        ][i],
+      ]),
+    },
+    {
+      kind: 'expr',
+      id: 'valid',
+      title: '先排除无效时段',
+      goal: '补齐调用方的合法性判断，拒绝零时长与倒置时段。',
+      context: 'static boolean valid(int start, int end) {\n    return §;\n}',
+      starter: 'start <= end',
+      example: 'start < end',
+      hint: '结束必须晚于开始。先判断合法，再查占用。',
+      note: '09:30 至 09:30 无效，09:30 至 09:31 冲突，10:00 至 11:00 可约。先返回时段错误能避免用户反复换房。',
+      cases: [
+        [{ start: 570, end: 570 }, false],
+        [{ start: 600, end: 570 }, false],
+        [{ start: 570, end: 571 }, true],
+        [{ start: 600, end: 660 }, true],
+      ],
+    },
+  ],
+  quiz: [
+    [
+      '已有会议 13:00 至 14:00，哪一场会冲突？',
+      ['12:30 至 13:00', '12:59 至 13:01', '14:00 至 14:01'],
+      1,
+      '只有第二场占用了 13:00 开始的一分钟。',
+    ],
+    [
+      '全天空闲，提交 15:00 至 14:00 应返回？',
+      ['可预约', '时段冲突', '时段无效'],
+      2,
+      '结束早于开始，先返回输入错误。',
+    ],
+  ],
+} satisfies Lesson

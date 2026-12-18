@@ -1,0 +1,137 @@
+.sql-lab .mode,
+.sql-lab .editorbar > svg {
+  color: #7ce5c1;
+}
+.sql-lab .actions small {
+  margin-right: auto;
+  color: #b9cbd7;
+}
+.sql-lab button:disabled {
+  opacity: 0.6;
+}
+.sql-results .reset-db {
+  margin-left: auto;
+  font-size: 13px;
+  gap: 6px;
+}
+.sql-results .reset-db svg,
+.table-switch svg {
+  width: 15px;
+}
+.sql-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 0 18px 12px;
+  font-size: 14px;
+  color: #3b4e5d;
+  overflow-wrap: anywhere;
+}
+.sql-scroll p {
+  margin: 8px 0;
+}
+.sql-caption {
+  font-size: 13px;
+  color: #516774;
+}
+.table-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  position: sticky;
+  left: 0;
+  padding: 7px 0;
+}
+.table-switch label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--green);
+}
+.table-switch select {
+  background: white;
+  border: 0;
+  font: 600 14px var(--mono);
+  color: var(--green);
+  padding: 4px;
+  max-width: 220px;
+  cursor: pointer;
+}
+.sql-grid {
+  border-spacing: 0;
+  width: 100%;
+  font: 14px/1.45 var(--mono);
+  text-align: left;
+  color: #2c414a;
+}
+.sql-grid th,
+.sql-grid td {
+  padding: 6px 12px;
+  border-bottom: 1px solid #e6edef;
+  white-space: nowrap;
+}
+.sql-grid th {
+  position: sticky;
+  top: 0;
+  background: #eef5f4;
+  color: #285049;
+  font-weight: 600;
+}
+.sql-grid td {
+  max-width: 330px;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.sql-grid tr:hover td {
+  background: #f1fbf6;
+}
+.sql-grid .missing {
+  font-style: italic;
+  color: #6c7c85;
+}
+.sql-scroll details {
+  margin-top: 8px;
+  color: var(--green);
+}
+@media (max-width: 1000px) {
+  .sql-lab .actions small {
+    display: none;
+  }
+  .sql-lab .actions .secondary {
+    margin-left: auto;
+  }
+  .sql-results .resulttabs {
+    gap: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .workspace .sql-lab .dark {
+    min-height: 350px;
+  }
+  .sql-results .resulttabs {
+    gap: 10px;
+    padding-inline: 10px;
+  }
+  .sql-results .reset-db {
+    font-size: 12px;
+  }
+  .sql-scroll {
+    padding-inline: 10px;
+    max-height: 60vh;
+  }
+  .table-switch select {
+    max-width: 175px;
+  }
+  .sql-grid {
+    font-size: 13px;
+  }
+  .sql-grid th,
+  .sql-grid td {
+    padding: 7px;
+  }
+  .workspace[data-pane='结果'] .sql-lab::before {
+    content: '返回练习可修改 SQL，表数据来自当前试验库。';
+  }
+}
