@@ -1,5 +1,9 @@
 # FullStackLab · 前端转全栈实战
 
+[在线学习](https://yizihan.github.io/fullstack/) · [查看部署记录](https://github.com/yizihan/fullstack/actions/workflows/pages.yml)
+
+每次推送到 `main` 分支后，GitHub Actions 会运行单元测试、类型检查和生产构建。全部通过后，工作流会将 `dist/` 发布到 GitHub Pages。
+
 给已经会写 Vue 和 JavaScript 的开发者。用同一个会议预约系统，逐步学会写 Java 业务规则、设计数据表、实现接口、联调前端、处理并发冲突，最终完成部署与故障恢复。
 
 **已开放 23 章、81 个练习任务和 46 道课后小测。** Java 基础和工程化使用教学模拟。数据库基础使用浏览器内 SQLite。无需安装 JDK、Maven、数据库服务或 Docker，无需登录。代码只在浏览器本地处理。
